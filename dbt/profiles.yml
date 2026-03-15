@@ -1,0 +1,12 @@
+data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: ACCOUNTADMIN
+      warehouse: COMPUTE_WH
+      database: DATA_PLATFORM
+      schema: MANUFACTURED
+      account: YXBBCOG-ZK35830
+      authenticator: externalbrowser
+      user: cristianalexandrujianu

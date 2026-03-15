@@ -1,0 +1,1 @@
+CREATE OR REPLACE STREAM raw.stream_listings ON TABLE raw.listings APPEND_ONLY = TRUE;

@@ -1,0 +1,1 @@
+CREATE OR REPLACE STREAM raw.strm_leads ON TABLE raw.leads APPEND_ONLY = TRUE;

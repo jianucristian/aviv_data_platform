@@ -1,0 +1,60 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw layer - ingests source data as-is from cloud storage via Snowflake stages and tasks.
+      All columns are STRING at this layer; casting happens in staging.
+    schema: raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: "file_last_modified"
+    tables:
+      - name: leads
+        description: "Raw sales contact/lead data loaded from leads.csv via COPY INTO."
+        columns:
+          - name: contact_id
+            description: "Unique identifier for the lead contact (STRING in raw)."
+          - name: listing_id
+            description: "Reference to the property listing (STRING in raw)."
+          - name: contact_source
+            description: "Lead acquisition channel: organic, paid, or partner."
+          - name: contact_timestamp
+            description: "Timestamp when the lead was created (STRING in raw)."
+          - name: create_date
+            description: "Timestamp when the row was loaded into raw (STRING in raw)."
+          - name: file_name
+            description: "Source file name from Snowflake METADATA$FILENAME."
+          - name: file_row_number
+            description: "Row number within the source file from METADATA$FILE_ROW_NUMBER."
+          - name: file_last_modified
+            description: "Last-modified timestamp of the source file from METADATA$FILE_LAST_MODIFIED."
+
+      - name: listings
+        description: "Raw property listing data loaded from listings.csv via COPY INTO."
+        columns:
+          - name: listing_id
+            description: "Unique identifier for the property listing (STRING in raw)."
+          - name: property_type
+            description: "Type of property: apartment, house, parking, etc."
+          - name: city
+            description: "City where the property is located."
+          - name: region
+            description: "Administrative region of the property."
+          - name: price
+            description: "Listed price of the property (STRING in raw)."
+          - name: created_at
+            description: "Date when the listing was first created (STRING in raw)."
+          - name: updated_at
+            description: "Date when the listing was last updated (STRING in raw)."
+          - name: agent_id
+            description: "Identifier for the responsible agent (STRING in raw)."
+          - name: create_date
+            description: "Timestamp when the row was loaded into raw (STRING in raw)."
+          - name: file_name
+            description: "Source file name from Snowflake METADATA$FILENAME."
+          - name: file_row_number
+            description: "Row number within the source file from METADATA$FILE_ROW_NUMBER."
+          - name: file_last_modified
+            description: "Last-modified timestamp of the source file from METADATA$FILE_LAST_MODIFIED."

@@ -1,0 +1,114 @@
+version: 2
+
+models:
+  - name: stg_leads
+    description: >
+      Cleaned and type-cast lead data. Mirrors the stage.leads table produced by
+      the raw.tsk_raw_to_stage_leads Snowflake task.
+      Contact sources are lowercased for consistency.
+    columns:
+      - name: contact_id
+        description: "Unique identifier for the lead contact."
+        data_type: int
+        tests:
+          # TEST 1 — Uniqueness
+          # WHY: Each lead must appear exactly once. Duplicate contact_ids would
+          # inflate conversion metrics (e.g. leads_per_active_listing) and skew
+          # marketing ROI analysis. If this test fails it signals either a
+          # double-load in the ingestion pipeline or a missing deduplication step.
+          - unique
+          - not_null
+      - name: listing_id
+        description: "Foreign key to the property listing this lead relates to."
+        data_type: int
+        tests:
+          - not_null
+          # TEST 2 — Referential integrity (relationships)
+          # WHY: Every lead must reference a listing that actually exists in the
+          # deduplicated listings table. Orphaned leads (pointing to non-existent
+          # listings) would break joins in downstream mart models and could cause
+          # silent data loss in fct_leads_per_listing.
+          - relationships:
+              to: ref('int_listings_deduplicated')
+              field: listing_id
+      - name: contact_source
+        description: "Normalised lead channel: organic, paid, or partner."
+        data_type: string
+        tests:
+          # TEST 3 — Accepted values
+          # WHY: The marketing_spend_optimization mart pivots on contact_source.
+          # An unexpected value (e.g. a typo like 'piad' or a new unmapped channel)
+          # would be silently excluded from paid/organic counts, under-reporting
+          # actual marketing performance and leading to incorrect budget decisions.
+          - accepted_values:
+              values: ['organic', 'paid', 'partner']
+      - name: contact_timestamp
+        description: "Timestamp when the lead was generated."
+        data_type: timestamp_ntz
+        tests:
+          - not_null
+      - name: create_date
+        description: "Timestamp when the row was loaded into raw."
+        data_type: timestamp_ntz
+      - name: file_name
+        description: "Source file name from Snowflake METADATA$FILENAME."
+        data_type: string
+      - name: file_row_number
+        description: "Row number within the source file."
+        data_type: int
+      - name: file_last_modified
+        description: "Last-modified timestamp of the source file."
+        data_type: timestamp_ntz
+
+  - name: stg_listings
+    description: >
+      Cleaned and type-cast listing data. Mirrors the stage.listings table
+      produced by the raw.tsk_raw_to_stage_listings Snowflake task.
+      String fields (property_type, city, region) are lowercased for consistency.
+    columns:
+      - name: listing_id
+        description: "Identifier for the property listing (not unique — history is preserved)."
+        data_type: int
+        tests:
+          - not_null
+      - name: property_type
+        description: "Normalised property type: apartment, house, parking, etc."
+        data_type: string
+        tests:
+          - not_null
+      - name: city
+        description: "City where the property is located (lowercased)."
+        data_type: string
+      - name: region
+        description: "Administrative region (lowercased)."
+        data_type: string
+        tests:
+          - not_null
+      - name: price
+        description: "Listed price in EUR."
+        data_type: decimal
+        tests:
+          - not_null
+      - name: created_at
+        description: "Date when this version of the listing was created."
+        data_type: timestamp_ntz
+      - name: updated_at
+        description: "Date when this version of the listing was last updated."
+        data_type: timestamp_ntz
+        tests:
+          - not_null
+      - name: agent_id
+        description: "Identifier for the responsible real-estate agent."
+        data_type: int
+      - name: create_date
+        description: "Timestamp when the row was loaded into raw."
+        data_type: timestamp_ntz
+      - name: file_name
+        description: "Source file name from Snowflake METADATA$FILENAME."
+        data_type: string
+      - name: file_row_number
+        description: "Row number within the source file."
+        data_type: int
+      - name: file_last_modified
+        description: "Last-modified timestamp of the source file."
+        data_type: timestamp_ntz

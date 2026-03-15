@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: fct_leads_per_listing
+    description: >
+      Key business metric: lead counts, active listing counts, and leads per active
+      listing by property type and region. Core model for evaluating market demand vs supply.
+    columns:
+      - name: property_type
+        description: "Property type dimension."
+      - name: region
+        description: "Region dimension."
+      - name: leads_count
+        description: "Total number of leads for this property type / region."
+      - name: active_listings
+        description: "Count of distinct active listings for this property type / region."
+      - name: leads_per_active_listing
+        description: "Ratio of leads to active listings — the primary conversion metric."
+
+  - name: fct_high_conversion_regions
+    description: >
+      All regions ranked by leads per active listing (descending).
+      Apply LIMIT at the BI layer for top-N analysis.
+
+  - name: fct_underperforming_listings
+    description: >
+      Property type / region combinations with fewer than 1 lead per active listing.
+
+  - name: fct_high_volatility_listings
+    description: >
+      Listings with more than one distinct price point, ranked by price volatility (stddev).
+
+  - name: fct_listing_price_history
+    description: >
+      Full price history per listing with previous price and percent change.
+
+  - name: fct_marketing_spend_optimization
+    description: >
+      Paid vs organic lead volumes per property type and region for active listings.

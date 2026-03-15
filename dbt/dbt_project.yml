@@ -1,0 +1,26 @@
+name: 'data_platform'
+version: '1.0.0'
+
+profile: 'data_platform'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  data_platform:
+    staging:
+      +schema: stage
+      +materialized: view
+    intermediate:
+      +schema: stage
+      +materialized: view
+    marts:
+      +schema: manufactured
+      +materialized: view

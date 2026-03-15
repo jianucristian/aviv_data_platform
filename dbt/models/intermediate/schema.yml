@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_listings_deduplicated
+    description: >
+      Deduplicated listings — keeps only the most recent version of each listing_id.
+      Materialized as a table for performance since multiple downstream models depend on it.
+    columns:
+      - name: listing_id
+        description: "Unique property listing identifier (deduplicated)."
+        tests:
+          - unique
+          - not_null
+      - name: property_type
+        description: "Normalised property type."
+      - name: city
+        description: "City (lowercased)."
+      - name: region
+        description: "Administrative region (lowercased)."
+      - name: price
+        description: "Latest listed price in EUR."
+      - name: created_at
+        description: "Original creation date."
+      - name: updated_at
+        description: "Last update date (used for deduplication)."
+      - name: agent_id
+        description: "Responsible agent identifier."
+
+  - name: int_active_listings
+    description: >
+      Properties updated within the last 7 days. Filtered subset of
+      int_listings_deduplicated used by multiple mart models.
+    columns:
+      - name: listing_id
+        description: "Active listing identifier."
+        tests:
+          - not_null
+      - name: property_type
+        description: "Property type of the active listing."
+      - name: region
+        description: "Region of the active listing."

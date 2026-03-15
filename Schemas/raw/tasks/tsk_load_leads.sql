@@ -1,0 +1,19 @@
+CREATE OR REPLACE TASK raw.tsk_load_leads
+  WAREHOUSE = 'COMPUTE_WH'
+  SCHEDULE = '5 MINUTE'
+AS
+COPY INTO raw.leads
+FROM ( 
+    SELECT 
+        $1::STRING,
+        $2::STRING,
+        $3::STRING,
+        $4::STRING,
+        CURRENT_TIMESTAMP()::STRING,
+        METADATA$FILENAME::STRING,
+        METADATA$FILE_ROW_NUMBER::STRING,
+        METADATA$FILE_LAST_MODIFIED::STRING
+    FROM @raw.inputs/leads.csv
+    )
+FILE_FORMAT = (TYPE = 'CSV' FIELD_DELIMITER = ',' SKIP_HEADER = 1);
+ALTER TASK raw.tsk_load_leads RESUME;
